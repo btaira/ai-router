@@ -91,7 +91,8 @@ providers:
       - id: "claude-opus-4-8"
         pricing: {input_per_million: 5.00, output_per_million: 25.00}
       - id: "claude-sonnet-5"
-        # Introductory pricing through 2026-08-31; standard $3/$15 after.
+        # $2/$10 confirmed permanent as of 2026-08-12 — the scheduled bump to
+        # $3/$15 on 2026-09-01 will not occur (Anthropic's own pricing page).
         pricing: {input_per_million: 2.00, output_per_million: 10.00}
       - id: "claude-haiku-4-5"
         pricing: {input_per_million: 1.00, output_per_million: 5.00}
@@ -100,6 +101,14 @@ providers:
       - id: "claude-fable-5"
         # Anthropic's newest top-tier flagship (GA since 2026-06-09), above Opus 4.8.
         pricing: {input_per_million: 10.00, output_per_million: 50.00}
+      - id: "claude-opus-5"
+        # Released 2026-07-24 — now Anthropic's recommended default over
+        # opus-4-8 for complex agentic/enterprise work ("close to Fable 5 on
+        # many tasks at half the price"). Same price as opus-4-8. Added as
+        # the 6th/extra entry, not swapped in as active, since opus-4-8 and
+        # opus-4-7 both remain supported and the running default (sonnet-5)
+        # isn't broken.
+        pricing: {input_per_million: 5.00, output_per_million: 25.00}
 
   openai:
     enabled: false
@@ -120,9 +129,11 @@ providers:
       - id: "gpt-5.6-sol"
         pricing: {input_per_million: 5.00, output_per_million: 30.00}
       - id: "gpt-5.6-terra"
-        pricing: {input_per_million: 2.50, output_per_million: 15.00}
+        # Price cut 2026-07-30 (was $2.50 / $15.00).
+        pricing: {input_per_million: 2.00, output_per_million: 12.00}
       - id: "gpt-5.6-luna"
-        pricing: {input_per_million: 1.00, output_per_million: 6.00}
+        # Price cut 2026-07-30 — output down ~80% (was $1.00 / $6.00).
+        pricing: {input_per_million: 0.20, output_per_million: 1.20}
       - id: "gpt-5.5"
         pricing: {input_per_million: 5.00, output_per_million: 30.00}
       - id: "gpt-5.4-mini"
@@ -147,18 +158,26 @@ providers:
         # Rate for prompts under 200K tokens; input/output double to $4/$18
         # above that threshold (we don't track this tier switch).
         pricing: {input_per_million: 2.00, output_per_million: 12.00}
-      - id: "gemini-3.5-flash"
-        pricing: {input_per_million: 1.50, output_per_million: 9.00}
+      - id: "gemini-3.6-flash"
+        # Released 2026-07-21, superseding gemini-3.5-flash (same input
+        # price, ~17% cheaper output, 1M context, better coding/long-context
+        # benchmarks) — swapped in as a straight upgrade.
+        pricing: {input_per_million: 1.50, output_per_million: 7.50}
       - id: "gemini-3.1-flash-lite"
         pricing: {input_per_million: 0.25, output_per_million: 1.50}
       - id: "gemini-3-flash-preview"
-        # No shutdown date announced (as of 2026-07). Older preview tier that
-        # gemini-3.5-flash eventually supersedes, but currently stable — kept
-        # as a 4th working option since gemini-2.5-pro (below) is deprecated.
+        # No shutdown date announced (as of 2026-08). Older preview tier that
+        # gemini-3.6-flash eventually supersedes, but currently stable — kept
+        # as a working option since gemini-2.5-pro (below) is deprecated.
         pricing: {input_per_million: 0.50, output_per_million: 3.00}
       - id: "gemini-2.5-pro"
         pricing: {input_per_million: 1.25, output_per_million: 10.00}
-        status: "deprecated"   # shuts down 2026-10-16; use gemini-3.1-pro-preview instead (Google's own recommendation)
+        status: "deprecated"   # shuts down 2026-10-16; use gemini-3.1-pro-preview instead (Google's own recommendation). Some users report early 404s on new GCP projects ahead of the official date (2026-08).
+      - id: "gemini-3.5-flash-lite"
+        # Released 2026-07-21 alongside gemini-3.6-flash. Added as the
+        # 6th/buffer entry to restore a 5th *working* option now that
+        # gemini-2.5-pro above is deprecated.
+        pricing: {input_per_million: 0.30, output_per_million: 2.50}
 
   # --- Routed through OpenRouter (openrouter.ai) — see note above. ---
 
@@ -177,10 +196,18 @@ providers:
     default_temperature: 1.0
     default_top_p: 1.0
     models:
-      - id: "deepseek/deepseek-v4-pro"
+      - id: "deepseek/deepseek-v4-pro-0813"
+        # The original "deepseek-v4-pro" slug (still callable) got repriced
+        # to $1.168/$2.336 on OpenRouter as of 2026-08-12 — a 2.68x hike.
+        # This dated slug is explicitly the GA release of the same model,
+        # still at the original launch pricing. Swapped in to avoid eating
+        # that hike; re-check if this dated slug itself gets repriced later.
         pricing: {input_per_million: 0.435, output_per_million: 0.87}
-      - id: "deepseek/deepseek-v4-flash"
-        pricing: {input_per_million: 0.09, output_per_million: 0.18}
+      - id: "deepseek/deepseek-v4-flash-0731"
+        # Same situation as v4-pro above — "deepseek-v4-flash" got repriced
+        # to $0.14/$0.28 (~1.6x). This dated slug is a "re-post-trained
+        # revision" (OpenRouter's description) at close to the original price.
+        pricing: {input_per_million: 0.08, output_per_million: 0.18}
       - id: "deepseek/deepseek-r1"
         pricing: {input_per_million: 0.70, output_per_million: 2.50}
       - id: "deepseek/deepseek-v3.2"
@@ -194,17 +221,26 @@ providers:
       - id: "tencent/hy3"
         # The :free variant was retired by OpenRouter (confirmed removed
         # from its /api/v1/models listing, 2026-07-21) — this is the paid
-        # replacement OpenRouter's own 404 response pointed to.
-        pricing: {input_per_million: 0.14, output_per_million: 0.58}
+        # replacement OpenRouter's own 404 response pointed to. Repriced
+        # slightly cheaper as of 2026-08-12 (was $0.14 / $0.58).
+        pricing: {input_per_million: 0.132, output_per_million: 0.528}
       - id: "xiaomi/mimo-v2.5"
         pricing: {input_per_million: 0.14, output_per_million: 0.28}
       - id: "z-ai/glm-5.2"
-        pricing: {input_per_million: 0.959, output_per_million: 3.014}
+        # Repriced ~49% cheaper as of 2026-08-12 (was $0.959 / $3.014).
+        pricing: {input_per_million: 0.49, output_per_million: 1.54}
       - id: "nvidia/nemotron-3-ultra-550b-a55b:free"
         pricing: {input_per_million: 0.00, output_per_million: 0.00}
       - id: "stepfun/step-3.7-flash"
         pricing: {input_per_million: 0.20, output_per_million: 1.15}
-      - id: "poolside/laguna-m.1:free"
+      - id: "poolside/laguna-s-2.1:free"
+        # poolside/laguna-m.1:free (the prior entry here — already unreliable,
+        # see MODELS_STATUS.md) was fully retired by OpenRouter as of
+        # 2026-08-12, confirmed gone from /api/v1/models. Poolside's free
+        # tier moved to a new "2.1" generation; this is its mid-size variant
+        # (262K context). Re-verify reliability before relying on it — the
+        # prior laguna model had genuine capacity issues, not just a naming
+        # change, so this replacement inherits no track record yet.
         pricing: {input_per_million: 0.00, output_per_million: 0.00}
       - id: "xiaomi/mimo-v2.5-pro"
         pricing: {input_per_million: 0.435, output_per_million: 0.87}
@@ -229,15 +265,25 @@ providers:
     default_top_p: 1.0
     models:
       - id: "minimax/minimax-m2.7"
-        pricing: {input_per_million: 0.24, output_per_million: 0.96}
+        # Repriced 2026-08-12 (was $0.24 / $0.96) — OpenRouter's own vendor
+        # page still shows the old promo price, but /api/v1/models (the
+        # source of truth here) confirms this is current.
+        pricing: {input_per_million: 0.30, output_per_million: 1.20}
       - id: "minimax/minimax-m2"
         pricing: {input_per_million: 0.255, output_per_million: 1.02}
       - id: "minimax/minimax-m3"
         pricing: {input_per_million: 0.30, output_per_million: 1.20}
       - id: "minimax/minimax-m1"
-        pricing: {input_per_million: 0.40, output_per_million: 2.20}
+        # Input repriced 2026-08-12 (was $0.40); output unchanged.
+        pricing: {input_per_million: 0.55, output_per_million: 2.20}
       - id: "minimax/minimax-m2.5"
-        pricing: {input_per_million: 0.15, output_per_million: 0.90}
+        # Input repriced 2026-08-12 (was $0.15); output unchanged.
+        pricing: {input_per_million: 0.22, output_per_million: 0.90}
+      - id: "minimax/minimax-m3:batch"
+        # Batch-processing variant of the M3 flagship at half price (half
+        # context too — 524K vs M3's 1M). Now the cheapest MiniMax tier,
+        # cheaper than m2.5 above. Added as the 6th/buffer entry.
+        pricing: {input_per_million: 0.15, output_per_million: 0.60}
       # --- Top OpenRouter models (not vendor-specific). DeepSeek, MiniMax,
       # and Moonshot all route through the same OPENROUTER_API_KEY (see the
       # note at the top of this file), so — unlike Anthropic/OpenAI/Google,
@@ -245,30 +291,42 @@ providers:
       # can each be pointed at *any* OpenRouter-hosted model, not just one
       # from their namesake vendor. This shared block is the top 15 models
       # on OpenRouter's LLM Leaderboard by weekly usage
-      # (openrouter.ai/rankings#leaderboard-table, checked 2026-07-20),
-      # excluding anything from Anthropic/OpenAI/Google (pick those from
-      # their own native slot instead — better feature support) and
-      # anything already covered by this provider's own vendor-specific
-      # entries above (so e.g. deepseek/deepseek-v4-pro doesn't appear
-      # twice in DeepSeek's own dropdown) — which is why this list is 9
-      # entries, not 15: the other 6 of the top 15 are already present
-      # somewhere in the three vendor-specific lists in this file. Pricing
-      # verified the same day via OpenRouter's public /api/v1/models
-      # endpoint. ---
+      # (openrouter.ai/rankings#leaderboard-table, last re-checked
+      # 2026-08-12 — originally picked 2026-07-20), excluding anything from
+      # Anthropic/OpenAI/Google (pick those from their own native slot
+      # instead — better feature support) and anything already covered by
+      # this provider's own vendor-specific entries above (so e.g.
+      # deepseek/deepseek-v4-pro doesn't appear twice in DeepSeek's own
+      # dropdown) — which is why this list is 9 entries, not 15: the other 6
+      # of the top 15 are already present somewhere in the three
+      # vendor-specific lists in this file. Pricing re-verified 2026-08-12
+      # via OpenRouter's public /api/v1/models endpoint; the leaderboard
+      # composition itself hasn't changed (still these same 9, just
+      # poolside's entry swapped for its 2.1-generation replacement — see
+      # its own comment above). ---
       - id: "tencent/hy3"
         # The :free variant was retired by OpenRouter (confirmed removed
         # from its /api/v1/models listing, 2026-07-21) — this is the paid
-        # replacement OpenRouter's own 404 response pointed to.
-        pricing: {input_per_million: 0.14, output_per_million: 0.58}
+        # replacement OpenRouter's own 404 response pointed to. Repriced
+        # slightly cheaper as of 2026-08-12 (was $0.14 / $0.58).
+        pricing: {input_per_million: 0.132, output_per_million: 0.528}
       - id: "xiaomi/mimo-v2.5"
         pricing: {input_per_million: 0.14, output_per_million: 0.28}
       - id: "z-ai/glm-5.2"
-        pricing: {input_per_million: 0.959, output_per_million: 3.014}
+        # Repriced ~49% cheaper as of 2026-08-12 (was $0.959 / $3.014).
+        pricing: {input_per_million: 0.49, output_per_million: 1.54}
       - id: "nvidia/nemotron-3-ultra-550b-a55b:free"
         pricing: {input_per_million: 0.00, output_per_million: 0.00}
       - id: "stepfun/step-3.7-flash"
         pricing: {input_per_million: 0.20, output_per_million: 1.15}
-      - id: "poolside/laguna-m.1:free"
+      - id: "poolside/laguna-s-2.1:free"
+        # poolside/laguna-m.1:free (the prior entry here — already unreliable,
+        # see MODELS_STATUS.md) was fully retired by OpenRouter as of
+        # 2026-08-12, confirmed gone from /api/v1/models. Poolside's free
+        # tier moved to a new "2.1" generation; this is its mid-size variant
+        # (262K context). Re-verify reliability before relying on it — the
+        # prior laguna model had genuine capacity issues, not just a naming
+        # change, so this replacement inherits no track record yet.
         pricing: {input_per_million: 0.00, output_per_million: 0.00}
       - id: "xiaomi/mimo-v2.5-pro"
         pricing: {input_per_million: 0.435, output_per_million: 0.87}
@@ -295,9 +353,11 @@ providers:
       - id: "moonshotai/kimi-k2-thinking"
         pricing: {input_per_million: 0.60, output_per_million: 2.50}
       - id: "moonshotai/kimi-k2.6"
-        pricing: {input_per_million: 0.66, output_per_million: 3.41}
+        # Repriced cheaper 2026-08-12 (was $0.66 / $3.41).
+        pricing: {input_per_million: 0.5795, output_per_million: 2.44}
       - id: "moonshotai/kimi-k2.7-code"
-        pricing: {input_per_million: 0.719, output_per_million: 3.49}
+        # Repriced slightly cheaper 2026-08-12 (was $0.719 / $3.49).
+        pricing: {input_per_million: 0.67, output_per_million: 3.40}
       - id: "moonshotai/kimi-k2"
         pricing: {input_per_million: 0.57, output_per_million: 2.30}
       - id: "moonshotai/kimi-k2-0905"
@@ -315,17 +375,26 @@ providers:
       - id: "tencent/hy3"
         # The :free variant was retired by OpenRouter (confirmed removed
         # from its /api/v1/models listing, 2026-07-21) — this is the paid
-        # replacement OpenRouter's own 404 response pointed to.
-        pricing: {input_per_million: 0.14, output_per_million: 0.58}
+        # replacement OpenRouter's own 404 response pointed to. Repriced
+        # slightly cheaper as of 2026-08-12 (was $0.14 / $0.58).
+        pricing: {input_per_million: 0.132, output_per_million: 0.528}
       - id: "xiaomi/mimo-v2.5"
         pricing: {input_per_million: 0.14, output_per_million: 0.28}
       - id: "z-ai/glm-5.2"
-        pricing: {input_per_million: 0.959, output_per_million: 3.014}
+        # Repriced ~49% cheaper as of 2026-08-12 (was $0.959 / $3.014).
+        pricing: {input_per_million: 0.49, output_per_million: 1.54}
       - id: "nvidia/nemotron-3-ultra-550b-a55b:free"
         pricing: {input_per_million: 0.00, output_per_million: 0.00}
       - id: "stepfun/step-3.7-flash"
         pricing: {input_per_million: 0.20, output_per_million: 1.15}
-      - id: "poolside/laguna-m.1:free"
+      - id: "poolside/laguna-s-2.1:free"
+        # poolside/laguna-m.1:free (the prior entry here — already unreliable,
+        # see MODELS_STATUS.md) was fully retired by OpenRouter as of
+        # 2026-08-12, confirmed gone from /api/v1/models. Poolside's free
+        # tier moved to a new "2.1" generation; this is its mid-size variant
+        # (262K context). Re-verify reliability before relying on it — the
+        # prior laguna model had genuine capacity issues, not just a naming
+        # change, so this replacement inherits no track record yet.
         pricing: {input_per_million: 0.00, output_per_million: 0.00}
       - id: "xiaomi/mimo-v2.5-pro"
         pricing: {input_per_million: 0.435, output_per_million: 0.87}

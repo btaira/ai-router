@@ -6,8 +6,10 @@ you re-verify the catalog (see "How to refresh" below) — it's the record of
 *why* the YAML looks the way it does, so future edits don't have to
 re-derive it from scratch.
 
-**Last verified:** 2026-07-14, via 8 parallel research passes (6 one per
-vendor, plus 2 follow-up passes for OpenAI and Google specifically).
+**Last verified:** 2026-08-12, via 7 parallel research passes (one per
+vendor: Anthropic, OpenAI, Google, DeepSeek, MiniMax, Moonshot, plus one for
+the shared OpenRouter any-vendor block). Previous full pass: 2026-07-14, via
+8 passes (6 one per vendor, plus 2 follow-ups for OpenAI/Google).
 **DeepSeek/MiniMax/Moonshot catalogs expanded 2026-07-20** — see
 "OpenRouter: any-vendor picks" below.
 
@@ -93,6 +95,33 @@ and #3 on the Artificial Analysis Intelligence Index. Notably pricier than
 the rest of Moonshot's lineup, so it was added as an available pick, not
 made the default.
 
+**Update 2026-08-12 (full refresh):** Re-verified all 9 shared-block
+entries and the fresh top-20 leaderboard snapshot via a dedicated research
+pass. The leaderboard composition itself didn't change — no new non-
+Anthropic/OpenAI/Google vendor cracked the top 20 beyond what's already
+vendor-covered. Two real changes:
+
+- `z-ai/glm-5.2` (the OpenRouter 3 slot's active model) got repriced
+  ~49% cheaper: $0.959/$3.014 → $0.49/$1.54. Confirmed directly via
+  `/api/v1/models`, not just the research pass.
+- `tencent/hy3` (OpenRouter 1's active model) repriced slightly cheaper:
+  $0.14/$0.58 → $0.132/$0.528.
+- **`poolside/laguna-m.1:free` is now fully retired** — confirmed absent
+  from `/api/v1/models` entirely (not just deprioritized). This is the same
+  model that got swapped out as OpenRouter 3's *active* selection back on
+  2026-07-21 for being unreliable (500/400/429 failures); it had stayed in
+  the catalog as a selectable-but-not-default option until now. Poolside's
+  free tier moved to a new "2.1" generation (`laguna-s-2.1:free`,
+  `laguna-xs-2.1:free`); swapped the catalog entry to `laguna-s-2.1:free`
+  (262K context, rank #10 by weekly usage) so the slug at least resolves,
+  but it inherits no reliability track record from the old one — worth a
+  live-testing pass before trusting it the way `laguna-m.1` was trusted.
+- `nvidia/nemotron-3-ultra-550b-a55b:free` (OpenRouter 2's active model)
+  confirmed still alive and free, unchanged pricing, slipped from rank #6
+  to #9 by weekly usage but that doesn't affect its availability.
+- `xiaomi/mimo-v2.5`, `stepfun/step-3.7-flash`, `xiaomi/mimo-v2.5-pro`,
+  `x-ai/grok-4.5`, `mistralai/mistral-nemo`: all unchanged.
+
 ## Local LLMs (LM Studio) — added 2026-07-20
 
 Two provider slots, `local1`/`local2` (`local: true` in `providers.yaml`),
@@ -124,25 +153,30 @@ provider's own current docs / OpenRouter model pages, unless noted.
 
 | Model | Status | Pricing (in/out per M) | Notes |
 |---|---|---|---|
-| `claude-opus-4-8` | working | $5.00 / $25.00 | Flagship for complex agentic work. Tentative retirement not before 2027-05-28. |
-| `claude-sonnet-5` | working | $2.00 / $10.00 | Introductory pricing confirmed through 2026-08-31; standard $3/$15 after. Tentative retirement not before 2027-02-17. |
+| `claude-opus-4-8` | working | $5.00 / $25.00 | No longer the recommended Opus default — docs now point to `claude-opus-5`. Tentative retirement not before 2027-05-28. |
+| `claude-sonnet-5` | working | $2.00 / $10.00 | **$2/$10 confirmed permanent** as of 2026-08-12 — the scheduled bump to $3/$15 on 2026-09-01 will not occur. Tentative retirement corrected to not before **2027-06-30** (2027-02-17, the prior value here, is actually Sonnet 4.6's date). |
 | `claude-haiku-4-5` | working | $1.00 / $5.00 | Tentative retirement not before 2026-10-15. |
-| `claude-opus-4-7` | working | $5.00 / $25.00 | Moved to Anthropic's "legacy models" table (Opus 4.8 recommended for new work) but not deprecated. Tentative retirement not before 2027-04-16. |
-| `claude-fable-5` | working | $10.00 / $50.00 | Newest top-tier flagship, above Opus 4.8, GA since 2026-06-09. 1M context, always-on adaptive thinking. Added as the 5th/buffer entry. |
+| `claude-opus-4-7` | working | $5.00 / $25.00 | On Anthropic's "legacy models" table but not deprecated. Tentative retirement not before 2027-04-16. |
+| `claude-fable-5` | working | $10.00 / $50.00 | Top-tier flagship, above Opus 4.8/5, GA since 2026-06-09. 1M context, always-on adaptive thinking. Tentative retirement not before 2027-06-09. |
+| `claude-opus-5` | working | $5.00 / $25.00 | **Added 2026-08-12.** Released 2026-07-24 — now Anthropic's recommended default over `claude-opus-4-8` for complex agentic/enterprise work ("close to Fable 5 on many tasks at half the price"). Same pricing as Opus 4.8, 1M context, 128K max output. Tentative retirement not before 2027-07-24. Added as the 6th/buffer entry, not swapped in as the active model. |
 
-Sources: platform.claude.com/docs/en/about-claude/models/overview, platform.claude.com/docs/en/about-claude/model-deprecations
+Sources: platform.claude.com/docs/en/about-claude/models/overview, platform.claude.com/docs/en/about-claude/model-deprecations, platform.claude.com/docs/en/about-claude/pricing
 
 ## OpenAI
 
 | Model | Status | Pricing (in/out per M) | Notes |
 |---|---|---|---|
-| `gpt-5.6-sol` | working | $5.00 / $30.00 | Flagship of the GPT-5.6 family (launched 2026-07-09). |
-| `gpt-5.6-terra` | working | $2.50 / $15.00 | Mid-tier; "competitive with GPT-5.5 at half the cost" per OpenAI. |
-| `gpt-5.6-luna` | working | $1.00 / $6.00 | Cheapest GPT-5.6 tier. |
+| `gpt-5.6-sol` | working | $5.00 / $30.00 | Flagship of the GPT-5.6 family (launched 2026-07-09). Also usable as replacement for `gpt-5-pro-2025-10-06`/`o3-pro-2025-06-10` via `reasoning.mode: pro`. |
+| `gpt-5.6-terra` | working | $2.00 / $12.00 | **Repriced 2026-07-30** (was $2.50/$15.00, ~20% cut). Mid-tier; "competitive with GPT-5.5 at half the cost" per OpenAI. |
+| `gpt-5.6-luna` | working | $0.20 / $1.20 | **Repriced 2026-07-30** (was $1.00/$6.00 — output cut ~80%). Cheapest GPT-5.6 tier by a wide margin now. |
 | `gpt-5.5` | working | $5.00 / $30.00 | Still active, no sunset date. |
 | `gpt-5.4-mini` | working | $0.75 / $4.50 | Prior generation, smaller/cheaper size class — deliberately distinct from the four GPT-5.6/5.5 entries above. Added as the 5th/buffer entry. Confirmed not on the deprecation list (only cited as the *migration target* for retiring `gpt-5-mini-2025-08-07` and `o4-mini-2025-04-16`). |
 
-**Retiring 2026-12-11 (not in our catalog, but worth knowing if anyone hand-edits a model string):** `gpt-5-2025-08-07`, `gpt-5-mini-2025-08-07`, `gpt-5-nano-2025-08-07`, `gpt-5-pro-2025-10-06`, `o3-2025-04-16`, `o3-pro-2025-06-10`.
+No newer generation than GPT-5.6 has shipped as of 2026-08-12 (unconfirmed
+rumors of a next model — possibly "Astra," possibly branded GPT-5.7/GPT-6 —
+are circulating but nothing public; not a catalog change).
+
+**Retiring 2026-12-11 (not in our catalog, but worth knowing if anyone hand-edits a model string):** `gpt-5-2025-08-07`, `gpt-5-mini-2025-08-07`, `gpt-5-nano-2025-08-07`, `gpt-5-pro-2025-10-06`, `o3-2025-04-16`, `o3-pro-2025-06-10`. Confirmed unchanged 2026-08-12.
 
 Sources: developers.openai.com/api/docs/pricing, developers.openai.com/api/docs/deprecations, developers.openai.com/api/docs/models/gpt-5.4-mini
 
@@ -150,63 +184,83 @@ Sources: developers.openai.com/api/docs/pricing, developers.openai.com/api/docs/
 
 | Model | Status | Pricing (in/out per M, ≤200K tokens) | Notes |
 |---|---|---|---|
-| `gemini-3.1-pro-preview` | working | $2.00 / $12.00 | Flagship; still officially "Preview" despite being out since 2026-02-19. Doubles to $4/$18 above 200K tokens (not tracked by our cost estimator). **Active default model.** |
-| `gemini-3.5-flash` | working | $1.50 / $9.00 | Stable, released 2026-05-19. |
+| `gemini-3.1-pro-preview` | working | $2.00 / $12.00 | Flagship; still officially "Preview" despite being out since 2026-02-19 (no graduation announced as of 2026-08-12). Doubles to $4/$18 above 200K tokens (not tracked by our cost estimator). **Active default model.** |
+| `gemini-3.6-flash` | working | $1.50 / $7.50 | **Swapped in 2026-08-12**, replacing `gemini-3.5-flash` — released 2026-07-21, same input price, ~17% cheaper output, 1M context, better coding/long-context/computer-use benchmarks. Straight upgrade. |
 | `gemini-3.1-flash-lite` | working | $0.25 / $1.50 | Stable, released 2026-05-07. Routine ~1yr shutdown date of 2027-05-07 (not urgent). |
-| `gemini-3-flash-preview` | working | $0.50 / $3.00 | Older preview tier (released 2025-12-17) that `gemini-3.5-flash` eventually supersedes, but "no shutdown date announced" as of 2026-07. Added as the 4th working entry to replace the deprecated `gemini-2.5-pro` below — re-check on next audit since it's explicitly a preview model. |
-| `gemini-2.5-pro` | ⚠️ **deprecated** | $1.25 / $10.00 | Shuts down 2026-10-16. Replacement: `gemini-3.1-pro-preview`. Kept in the catalog (not deleted) with `status: "deprecated"` so the UI/API block selecting it, for a record of why it's gone. |
+| `gemini-3-flash-preview` | working | $0.50 / $3.00 | Older preview tier (released 2025-12-17) that `gemini-3.6-flash` eventually supersedes, but "no shutdown date announced" as of 2026-08. |
+| `gemini-2.5-pro` | ⚠️ **deprecated** | $1.25 / $10.00 | Shuts down 2026-10-16 (date confirmed unchanged 2026-08-12). Replacement: `gemini-3.1-pro-preview`. Kept in the catalog (not deleted) with `status: "deprecated"`. **New as of 2026-08:** multiple forum reports of early 404s ("no longer available to new users") on new GCP projects, ahead of the official shutdown date — existing projects appear unaffected so far. |
+| `gemini-3.5-flash-lite` | working | $0.30 / $2.50 | **Added 2026-08-12.** Released 2026-07-21 alongside `gemini-3.6-flash`. Added as the 6th/buffer entry to restore a 5th *working* option now that `gemini-2.5-pro` is deprecated. |
 
-**Considered and rejected:** `gemini-2.5-flash` and `gemini-2.5-flash-lite` — both also shut down 2026-10-16 and were reported throwing intermittent 404s as of 2026-07-09. Do not add either without re-verifying first.
+**Considered and rejected:** `gemini-2.5-flash` and `gemini-2.5-flash-lite`
+(the old flash-lite, not the new one added above) — both shut down
+2026-10-16. Their intermittent-404 issue (first reported 2026-07-09) has
+**not been resolved and has gotten worse** as of 2026-08-12: both are now
+actively returning "no longer available to new users" for new API keys
+ahead of the official shutdown. Do not add either.
 
-Sources: ai.google.dev/gemini-api/docs/models, .../pricing, .../deprecations, .../changelog, discuss.ai.google.dev (404 report thread)
+Sources: ai.google.dev/gemini-api/docs/models, .../pricing, .../deprecations, .../changelog, discuss.ai.google.dev (404 report threads)
 
 ## DeepSeek (via OpenRouter)
 
 | Model | Status | Pricing (in/out per M) | Notes |
 |---|---|---|---|
-| `deepseek/deepseek-v4-pro` | working | $0.435 / $0.87 | Flagship, released 2026-04-24. 1.6T/49B active MoE, 1M context. |
-| `deepseek/deepseek-v4-flash` | working | $0.09 / $0.18 | Released alongside V4 Pro; efficiency-tuned MoE. |
-| `deepseek/deepseek-r1` | working | $0.70 / $2.50 | Original R1 (2025-01-20), still live. |
-| `deepseek/deepseek-v3.2` | working | $0.269 / $0.40 | Sparse-attention model, released 2025-12-01. Price corrected 2026-07-20 (was listed at $0.2145/$0.3218). |
-| `deepseek/deepseek-r1-0528` | working | $0.50 / $2.15 | Newer point release of R1, cheaper than the base R1 entry above. Added as the 5th/buffer entry. |
+| `deepseek/deepseek-v4-pro-0813` | working | $0.435 / $0.87 | **Swapped in 2026-08-12.** The original `deepseek/deepseek-v4-pro` slug (still callable) got repriced to $1.168/$2.336 — a 2.68x hike, confirmed directly via `/api/v1/models`. This dated slug is explicitly the GA release of the same model, still at the original launch pricing. Re-check whether this dated slug itself gets repriced on the next refresh. |
+| `deepseek/deepseek-v4-flash-0731` | working | $0.08 / $0.18 | **Swapped in 2026-08-12.** Same situation as v4-pro — the original `deepseek-v4-flash` slug got repriced to $0.14/$0.28 (~1.6x). This dated slug is a "re-post-trained revision" (OpenRouter's own description) at close to the original price. |
+| `deepseek/deepseek-r1` | working | $0.70 / $2.50 | Original R1 (2025-01-20), still live. Unchanged. |
+| `deepseek/deepseek-v3.2` | working | $0.269 / $0.40 | Sparse-attention model, released 2025-12-01. Unchanged since the 2026-07-20 correction. |
+| `deepseek/deepseek-r1-0528` | working | $0.50 / $2.15 | Newer point release of R1, cheaper than the base R1 entry above. Unchanged. |
 
-Source: openrouter.ai/deepseek and per-model pages
+No DeepSeek model newer than V4 exists yet as of 2026-08-12 (no "V4.1"/"V5"
+in the live OpenRouter listing).
+
+Source: `curl -s https://openrouter.ai/api/v1/models`, cross-checked against openrouter.ai/deepseek
 
 ## MiniMax (via OpenRouter)
 
 | Model | Status | Pricing (in/out per M) | Notes |
 |---|---|---|---|
-| `minimax/minimax-m2.7` | working | $0.24 / $0.96 | 205K context, released 2026-03-18. |
-| `minimax/minimax-m2` | working | $0.255 / $1.02 | Coding/agentic-focused, released 2025-10-23. |
-| `minimax/minimax-m3` | working | $0.30 / $1.20 | Flagship — multimodal, 1M context, released 2026-05-31. |
-| `minimax/minimax-m1` | working | $0.40 / $2.20 | Oldest of the four, superseded in capability but not deprecated. |
-| `minimax/minimax-m2.5` | working | $0.15 / $0.90 | Cheapest tier. Added as the 5th/buffer entry. |
+| `minimax/minimax-m2.7` | working | $0.30 / $1.20 | **Repriced 2026-08-12** (was $0.24/$0.96). 205K context, released 2026-03-18. Note: OpenRouter's own vendor page still shows the old promo price — `/api/v1/models` (used here) is authoritative. |
+| `minimax/minimax-m2` | working | $0.255 / $1.02 | Coding/agentic-focused, released 2025-10-23. Unchanged. |
+| `minimax/minimax-m3` | working | $0.30 / $1.20 | Flagship — multimodal, 1M context, released 2026-05-31. Unchanged; still the flagship as of 2026-08-12. |
+| `minimax/minimax-m1` | working | $0.55 / $2.20 | **Input repriced 2026-08-12** (was $0.40; output unchanged). Oldest of the lineup, superseded in capability but not deprecated. |
+| `minimax/minimax-m2.5` | working | $0.22 / $0.90 | **Input repriced 2026-08-12** (was $0.15; output unchanged). |
+| `minimax/minimax-m3:batch` | working | $0.15 / $0.60 | **Added 2026-08-12.** Batch-processing variant of the M3 flagship at half price (and half context — 524K vs M3's 1M). Now the cheapest MiniMax tier, cheaper than m2.5 above. Added as the 6th/buffer entry. |
 
-Source: openrouter.ai/minimax and per-model pages
+Source: `curl -s https://openrouter.ai/api/v1/models`, cross-checked against openrouter.ai/minimax
 
 ## Moonshot AI / Kimi (via OpenRouter)
 
 | Model | Status | Pricing (in/out per M) | Notes |
 |---|---|---|---|
-| `moonshotai/kimi-k2-thinking` | working | $0.60 / $2.50 | Released 2025-11-06. |
-| `moonshotai/kimi-k2.6` | working | $0.66 / $3.41 | Released 2026-04-20. |
-| `moonshotai/kimi-k2.7-code` | working | $0.719 / $3.49 | Flagship (coding-focused), released 2026-06-12. |
-| `moonshotai/kimi-k2` | working | $0.57 / $2.30 | Original K2 (2025-07-11, aka "K2 0711"). |
-| `moonshotai/kimi-k2-0905` | working | $0.60 / $2.50 | Mid-point release between K2 and K2.6. Added as the 5th/buffer entry. |
+| `moonshotai/kimi-k2-thinking` | working | $0.60 / $2.50 | Released 2025-11-06. Unchanged. |
+| `moonshotai/kimi-k2.6` | working | $0.5795 / $2.44 | **Repriced cheaper 2026-08-12** (was $0.66/$3.41). Released 2026-04-20. |
+| `moonshotai/kimi-k2.7-code` | working | $0.67 / $3.40 | **Repriced slightly cheaper 2026-08-12** (was $0.719/$3.49). Flagship (coding-focused), released 2026-06-12. |
+| `moonshotai/kimi-k2` | working | $0.57 / $2.30 | Original K2 (2025-07-11, aka "K2 0711"). Unchanged. |
+| `moonshotai/kimi-k2-0905` | working | $0.60 / $2.50 | Mid-point release between K2 and K2.6. Unchanged. |
+| `moonshotai/kimi-k3` | working | $3.00 / $15.00 | Unchanged. Re-confirmed 2026-08-12 still ranked #3 on the Artificial Analysis Intelligence Index, "comparable to Opus 4.8 and GPT-5.5" — still worth keeping as the pricier 6th option. |
 
 **Update 2026-07-20:** Kimi K3 is out — see "OpenRouter: any-vendor picks"
-above. It's now in the catalog at $3.00 / $15.00, added as an extra option
+above. It's in the catalog at $3.00 / $15.00, added as an extra option
 (not the default).
 
-Source: openrouter.ai/moonshotai and per-model pages
+**Update 2026-08-12:** No Moonshot model newer than K3 exists yet. Found
+(but did not add) `moonshotai/kimi-k2.5` ($0.57/$2.85, released
+2026-01-27) — it predates K3 and doesn't clearly improve on the existing
+lineup, just fills a chronological gap.
+
+Source: `curl -s https://openrouter.ai/api/v1/models`, cross-checked against openrouter.ai/moonshotai
 
 ## How to refresh this file
 
-Have 6 agents research in parallel (one per vendor), each given the current
-5 catalog entries for that vendor and asked to verify status/pricing and
-flag a newer flagship. Then, for any vendor that drops below 4 *working*
-entries, spawn one more targeted agent to find a replacement immediately
-(see the OpenAI/Google follow-up passes above for the prompt shape). Then:
+Have 7 agents research in parallel: one per vendor (Anthropic, OpenAI,
+Google, DeepSeek, MiniMax, Moonshot), each given that vendor's current
+catalog entries and asked to verify status/pricing and flag a newer
+flagship — plus one more covering the shared "OpenRouter: any-vendor
+picks" block specifically (leaderboard re-check, reliability check on any
+`:free` entries, since those can vanish without notice). Then, for any
+vendor that drops below 4 *working* entries, spawn one more targeted agent
+to find a replacement immediately (see the OpenAI/Google follow-up passes
+above for the prompt shape). Then:
 
 1. Update pricing numbers in `backend/config/providers.yaml` for anything
    that changed.
