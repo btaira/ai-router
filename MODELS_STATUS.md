@@ -134,6 +134,31 @@ this file. See the "Local LLMs (LM Studio)" section in `README.md` for the
 full behavior (live model dropdown, `host.docker.internal` networking,
 $0/M pricing).
 
+**Update 2026-08-12:** Re-checked both active selections against the live
+model list. `local1` (`deepseek/deepseek-r1-0528-qwen3-8b`) is unchanged —
+still present, still the only dedicated reasoning-tuned model currently
+downloaded.
+
+`local2` was briefly swapped from `openai-gpt-oss-20b-abliterated-
+uncensored-neo-imatrix` to `qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive`
+(newer generation, larger, and a MoE architecture with only ~3B active
+params per token — looked like a safe upgrade on paper) and then reverted
+the same day after live-testing: it hung for 25+ minutes on a single
+one-sentence prompt with no response, while LM Studio's own server stayed
+responsive to other requests in the meantime (confirmed via a lightweight
+`GET /v1/models` call), meaning it wasn't a crash — the model was just
+impractically slow/heavy on this hardware. **Lesson: a MoE model's "active
+params" figure (e.g. the "a3b" in a model name) describes compute cost per
+token, not memory footprint — the full weight set generally still needs to
+be resident or paged in for routing to reach any expert, so it is not a
+reliable proxy for whether a large local model will actually run
+acceptably.** Reverted to the previously-confirmed-working
+`openai-gpt-oss-20b-abliterated-uncensored-neo-imatrix` and live-verified
+a normal-speed response before committing. Future refreshes: always
+live-test a new local-model pick with a real run before keeping it, not
+just confirm it appears in the live model listing — being downloaded
+doesn't mean it's runnable at a usable speed.
+
 ## Summary
 
 28 of 30 *originally-curated* catalog entries (5 per vendor × 6 vendors,
